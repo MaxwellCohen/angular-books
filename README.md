@@ -48,4 +48,4 @@ The `optimized` branch is deployed separately (production branch `optimized`):
 | Cloudflare Workers | https://angular-books-optimized.to-email-max.workers.dev |
 
 - Fonts: Geist and Geist Mono are self-hosted via `@fontsource-variable/*` and bundled with the app instead of loaded from Google Fonts.
-- Caching: catalog queries are cached for 1 hour (in-memory with in-flight de-dup, plus Vercel runtime cache, Netlify Blobs or Cloudflare KV), and hashed JS/CSS/font assets are served with `Cache-Control: public, max-age=31536000, immutable`.
+- Caching: catalog queries are cached for 1 hour (in-memory with in-flight de-dup, plus Vercel runtime cache, Netlify Blobs or the Cloudflare Cache API), and hashed JS/CSS/font assets are served with `Cache-Control: public, max-age=31536000, immutable`.

@@ -11,11 +11,5 @@
   },
   "observability": {
     "enabled": true
-  },
-  "kv_namespaces": [
-    {
-      "binding": "CATALOG_CACHE",
-      "id": "888289c03b61403ab17f9279161625ce"
-    }
-  ]
+  }
 }

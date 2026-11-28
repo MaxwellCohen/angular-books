@@ -1,9 +1,3 @@
-/** Minimal Workers KV surface used by the catalog cache. */
-export type CatalogKv = {
-	get(key: string, type: 'json'): Promise<unknown>;
-	put(key: string, value: string, options?: { expirationTtl: number }): Promise<void>;
-};
-
 /** Catalog entries live for one hour. */
 export const CATALOG_CACHE_REVALIDATE_SECONDS = 3600;
 
@@ -46,13 +40,6 @@ function memorySet<T>(key: string, value: T) {
 	memory.set(key, { expiresAt: Date.now() + TTL_MS, value });
 }
 
-let catalogKv: CatalogKv | undefined;
-
-/** Bind Workers KV so catalog queries persist across isolates . */
-export function bindCatalogCache(kv: CatalogKv | undefined) {
-	if (kv) catalogKv = kv;
-}
-
 function edgeRequest(key: string) {
 	// Cache API keys must be https URLs. `.local` hosts are rejected.
 	return new Request(`https://example.com/books-catalog-cache/v1/${encodeURIComponent(key)}`);
@@ -92,16 +79,6 @@ export function htmlResponseWithCacheHeaders(response: Response): Response {
 
 async function platformGet<T>(key: string): Promise<T | undefined> {
 	try {
-		if (catalogKv) {
-			const value = await catalogKv.get(key, 'json');
-			if (value != null) return value as T;
-			return undefined;
-		}
-	} catch {
-		// KV optional / not bound.
-	}
-
-	try {
 		if (isVercel()) {
 			const { getCache } = await import('@vercel/functions');
 			const value = await getCache({ namespace: 'catalog' }).get(key);
@@ -136,17 +113,6 @@ async function platformGet<T>(key: string): Promise<T | undefined> {
 }
 
 async function platformSet<T>(key: string, value: T): Promise<void> {
-	try {
-		if (catalogKv) {
-			await catalogKv.put(key, JSON.stringify(value), {
-				expirationTtl: CATALOG_CACHE_REVALIDATE_SECONDS
-			});
-			return undefined;
-		}
-	} catch {
-		// KV optional / not bound.
-	}
-
 	try {
 		if (isVercel()) {
 			const { getCache } = await import('@vercel/functions');

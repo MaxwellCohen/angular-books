@@ -1,5 +1,5 @@
 import { AngularAppEngine, createRequestHandler } from '@angular/ssr';
-import { bindCatalogCache, htmlResponseWithCacheHeaders, type CatalogKv } from '@/lib/catalog-cache';
+import { htmlResponseWithCacheHeaders } from '@/lib/catalog-cache';
 import { handleApi } from './server/api.server';
 
 const angularAppEngine = new AngularAppEngine();
@@ -15,8 +15,7 @@ async function handle(request: Request): Promise<Response> {
 export const reqHandler = createRequestHandler(handle);
 
 export default {
-  fetch(request: Request, env?: { CATALOG_CACHE?: CatalogKv }) {
-    bindCatalogCache(env?.CATALOG_CACHE);
+  fetch(request: Request) {
     return handle(request);
   },
 };
